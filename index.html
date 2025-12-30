@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Pixel circle generator </title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Circle Generator</title>
+    <style>
+        body { 
+            font-family: 'Trebuchet MS', sans-serif; 
+            background-color: #f4f1e8; 
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .main-title {
+            color: #4a7c8a;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .controls-wrapper {
+            background: #fdfcf8;
+            border: 1px solid #d3cfc1;
+            padding: 15px;
+            display: flex; gap: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .control-group {
+            border: 1px solid #ccc;
+            padding: 10px;
+            background: white;
+            display: flex; flex-direction: column; gap: 5px;
+            min-width: 120px;
+        }
+
+        .control-group label {
+            font-size: 10px; color: #666; font-weight: bold; text-transform: uppercase;
+        }
+
+        .canvas-container {
+            margin: 30px 0;
+            background: #fff;
+            padding: 0;
+            border: 1px solid #999;
+            overflow: auto;
+            max-width: 95vw;
+            max-height: 70vh;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        canvas { display: block; image-rendering: pixelated; }
+
+        input[type="number"] { border: 1px solid #aaa; padding: 4px; width: 70px; }
+        
+        /* Styled Download Button */
+        .download-btn {
+            background: #e1e1e1;
+            border: 1px solid #999;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            transition: 0.1s;
+        }
+        .download-btn:hover { background: #d4d4d4; }
+        .download-btn:active { background: #ccc; transform: translateY(1px); }
+
+        .faq-section {
+            max-width: 800px;
+            width: 100%;
+            background: #fdfcf8;
+            border: 1px solid #d3cfc1;
+            padding: 25px;
+            margin-top: 20px;
+            color: #444;
+        }
+
+        .faq-section h2 {
+            color: #4a7c8a;
+            border-bottom: 2px solid #e8e4d8;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .faq-item { margin-bottom: 15px; }
+        .faq-item b { color: #333; display: block; margin-bottom: 5px; }
+        .faq-item p { margin: 0; font-size: 14px; line-height: 1.6; }
+
+        /* Footer GitHub Link as requested */
+        .footer-link {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #888;
+        }
+        .footer-link a { color: #4a7c8a; text-decoration: none; }
+
+    </style>
+</head>
+<body>
+
+    <h1 class="main-title">Pixel Circle Generator</h1>
+
+    <div class="controls-wrapper">
+        <div class="control-group">
+            <label>Diameter (Blocks)</label>
+            <input type="number" id="dia" value="16" min="1" max="256">
+        </div>
+        <div class="control-group">
+            <label>Zoom Level</label>
+            <input type="range" id="zoom" min="10" max="80" value="30">
+        </div>
+        <div class="control-group">
+            <label>Block Stats</label>
+            <div style="font-size: 12px; line-height: 1.4;">
+                Total: <span id="count" style="font-weight:bold; color:#cc0000">0</span><br>
+                Stacks: <span id="stacks" style="font-weight:bold; color:#cc0000">0</span>
+            </div>
+        </div>
+        <div class="control-group" style="border:none; background:transparent;">
+            <button class="download-btn" id="downloadBtn">DOWNLOAD PNG</button>
+        </div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="c"></canvas>
+    </div>
+
+    <div class="faq-section">
+        <h2>How to Use & FAQ</h2>
+        <div class="faq-item">
+            <b>How do I save my design?</b>
+            <p>Click the "DOWNLOAD PNG" button in the menu above. This will save your circle as an image file that you can open on your phone or computer while you play.</p>
+        </div>
+        <div class="faq-item">
+            <b>How do I build this in-game?</b>
+            <p>Enter the diameter, start at the center crosshair, and place blocks following the red squares. Each square has a number to help you count.</p>
+        </div>
+    </div>
+
+    <div class="footer-link">
+        GitHub: <a href="https://github.com/rajaslol" target="_blank">rajaslol</a>
+    </div>
+
+<script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const diaInput = document.getElementById('dia');
+    const zoomInput = document.getElementById('zoom');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    function draw() {
+        const d = parseInt(diaInput.value) || 1;
+        const z = parseInt(zoomInput.value);
+        canvas.width = d * z;
+        canvas.height = d * z;
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.strokeStyle = "#e8e4d8"; 
+        ctx.lineWidth = 1;
+        for(let i=0; i<=d; i++) {
+            ctx.beginPath(); ctx.moveTo(i*z, 0); ctx.lineTo(i*z, canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, i*z); ctx.lineTo(canvas.width, i*z); ctx.stroke();
+        }
+
+        const blocks = [];
+        const blockMap = new Set();
+        const center = (d - 1) / 2;
+        const radius = d / 2;
+        const precision = d * 40;
+
+        for (let i = 0; i < precision; i++) {
+            const angle = (i * 2 * Math.PI) / precision;
+            const x = Math.round(center + (radius - 0.5) * Math.cos(angle));
+            const y = Math.round(center + (radius - 0.5) * Math.sin(angle));
+            
+            if (x >= 0 && x < d && y >= 0 && y < d) {
+                const key = `${x},${y}`;
+                if (!blockMap.has(key)) {
+                    blockMap.add(key);
+                    blocks.push({x, y});
+                }
+            }
+        }
+
+        blocks.forEach((b, index) => {
+            const posX = b.x * z;
+            const posY = b.y * z;
+            ctx.fillStyle = "#cc0000"; 
+            ctx.fillRect(posX, posY, z, z);
+            ctx.strokeStyle = "#8b0000"; 
+            ctx.strokeRect(posX, posY, z, z);
+
+            ctx.fillStyle = "white";
+            ctx.font = `bold ${z/2.5}px Arial`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(index + 1, posX + z/2, posY + z/2);
+        });
+
+        ctx.strokeStyle = "#a00000";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(canvas.width/2, 0); ctx.lineTo(canvas.width/2, canvas.height); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, canvas.height/2); ctx.lineTo(canvas.width, canvas.height/2); ctx.stroke();
+
+        document.getElementById('count').innerText = blocks.length;
+        document.getElementById('stacks').innerText = (blocks.length / 64).toFixed(2);
+    }
+
+    downloadBtn.addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `pixel-circle-${diaInput.value}.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+
+    diaInput.addEventListener('input', draw);
+    zoomInput.addEventListener('input', draw);
+    draw();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
